@@ -10,8 +10,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true)
-public class ApprovedLoansCount {
-
+public class DataValues {
     private String metric;
-    private Integer value;
+    private String value;
 }

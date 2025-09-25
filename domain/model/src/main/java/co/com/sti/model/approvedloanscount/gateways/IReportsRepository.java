@@ -1,10 +1,13 @@
 package co.com.sti.model.approvedloanscount.gateways;
 
-import co.com.sti.model.approvedloanscount.ApprovedLoansCount;
+import co.com.sti.model.approvedloanscount.DataValues;
 import reactor.core.publisher.Mono;
 
-public interface IReportsRepository {
-    Mono<ApprovedLoansCount> getApprovedLoansCount();
+import java.math.BigDecimal;
+import java.util.List;
 
-    Mono<Void> incrementApprovedLoansCount();
+public interface IReportsRepository {
+    Mono<List<DataValues>> getDataForReports();
+
+    Mono<Void> saveDataForReports(BigDecimal amount);
 }

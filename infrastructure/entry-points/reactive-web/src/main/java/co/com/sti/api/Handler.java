@@ -1,6 +1,7 @@
 package co.com.sti.api;
 
-import co.com.sti.usecase.approvedloans.ApprovedLoansUseCase;
+import co.com.sti.model.approvedloanscount.DataValues;
+import co.com.sti.usecase.reports.ReportsUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -10,6 +11,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 
@@ -18,18 +20,20 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 @RequiredArgsConstructor
 public class Handler {
 
-    private final ApprovedLoansUseCase approvedLoansUseCase;
+    private final ReportsUseCase reportsUseCase;
 
-    public Mono<ServerResponse> getApprovedLoansCount(ServerRequest serverRequest) {
-        return approvedLoansUseCase.getApprovedLoansCount()
-                .flatMap(count -> {
-                    log.info("Conteo de préstamos aprobados obtenido exitosamente.");
-                    Map<String, Object> responseBody = new HashMap<>();
-                    responseBody.put("message", "Conteo de préstamos aprobado obtenido con éxito.");
-                    responseBody.put("data", count);
+    public Mono<ServerResponse> getDataForReports(ServerRequest serverRequest) {
+        return reportsUseCase.getDataForReports()
+                .flatMap(dataList -> {
+                    // Convierte la List<DataValues> a un Map<String, String> para la respuesta final
+                    Map<String, String> dataMap = dataList.stream()
+                            .collect(Collectors.toMap(DataValues::getMetric, DataValues::getValue));
+
+                    log.info("Datos para reportes obtenidos exitosamente: {}", dataMap);
+
                     return ServerResponse.ok()
                             .contentType(APPLICATION_JSON)
-                            .bodyValue(responseBody);
+                            .bodyValue(dataMap);
                 });
     }
 }
